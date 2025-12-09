@@ -1,0 +1,1236 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>WatchKart — Smartwatch Store</title>
+  <meta name="description" content="A Flipkart-style mock e-commerce site for smartwatches. Products, filters, cart, wishlist, and checkout functionality.">
+
+  <style>
+    /* ---------- GLOBAL STYLES ---------- */
+    :root {
+      --bg: #0d1a41;
+      --card: #ffffff;
+      --accent: #ff6f00;
+      --accent-2: #0b72ff;
+      --text: #0f1724;
+      --muted: #6b7280;
+      --radius: 10px;
+      --shadow: 0 8px 30px rgba(12, 18, 30, 0.08);
+      --maxw: 1200px;
+      --glass: rgba(255, 255, 255, 0.6);
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: Inter, system-ui, Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: linear-gradient(180deg, #eef2ff 0%, #f7f8fb 100%);
+      color: var(--text);
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    /* ---------- HEADER (from first file) ---------- */
+    .main-header {
+      background: #fff;
+      padding: 18px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 6px 20px rgba(12, 15, 30, 0.06);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo {
+      width: 46px;
+      height: 46px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent-2), #4f46e5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 700;
+    }
+
+    .title {
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .tag {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* ---------- HERO SECTION (from first file) ---------- */
+    .hero {
+      display: flex;
+      gap: 24px;
+      align-items: center;
+      margin: 28px auto;
+      max-width: 1100px;
+      padding: 0 20px;
+    }
+
+    .hero-left {
+      flex: 1;
+    }
+
+    .hero h1 {
+      margin: 0;
+      font-size: 28px;
+    }
+
+    .hero p {
+      color: var(--muted);
+      margin-top: 8px;
+      line-height: 1.5;
+    }
+
+    .cta {
+      margin-top: 16px;
+    }
+
+    .btn {
+      background: var(--accent-2);
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: 10px;
+      text-decoration: none;
+      display: inline-block;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+    }
+
+    .hero-right {
+      width: 420px;
+    }
+
+    .hero-right img {
+      width: 100%;
+      border-radius: 16px;
+    }
+
+    /* ---------- E-COMMERCE SECTION (from second file) ---------- */
+    .wrap {
+      max-width: var(--maxw);
+      margin: 18px auto;
+      padding: 16px;
+    }
+
+    .store-header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .search {
+      flex: 1;
+      margin: 0 12px;
+    }
+
+    .search input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid #e6e9ef;
+    }
+
+    .icon-btn {
+      background: transparent;
+      border: 0;
+      padding: 8px;
+      border-radius: 8px;
+    }
+
+    .badge {
+      background: var(--accent);
+      color: #fff;
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    /* ---------- MAIN LAYOUT ---------- */
+    .main {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 16px;
+      margin-top: 16px;
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 18px;
+    }
+
+    .card {
+      background: var(--card);
+      padding: 14px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    /* ---------- FILTERS ---------- */
+    .filter h4 {
+      margin: 0 0 8px 0;
+    }
+
+    .filter .option {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px;
+      border-radius: 8px;
+      margin-bottom: 6px;
+    }
+
+    .price-range {
+      display: flex;
+      gap: 8px;
+    }
+
+    .price-range input {
+      width: 100%;
+      padding: 8px;
+      border-radius: 8px;
+      border: 1px solid #e6e9ef;
+    }
+
+    /* ---------- PRODUCTS GRID ---------- */
+    .products {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .product {
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      background: linear-gradient(180deg, #fff, #fbfdff);
+      transition: transform .18s ease, box-shadow .18s ease;
+    }
+
+    .product:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 18px 40px rgba(10, 12, 30, 0.08);
+    }
+
+    .p-img {
+      height: 220px;
+      background: #f5f7fb;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .p-img img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+
+    .p-body {
+      padding: 12px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .p-title {
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .p-price {
+      font-weight: 800;
+      margin-top: auto;
+    }
+
+    .p-meta {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .stars {
+      color: #f59e0b;
+      font-weight: 700;
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .btn.ghost {
+      background: transparent;
+      border: 1px solid #e6e9ef;
+      color: var(--text);
+    }
+
+    /* ---------- DRAWERS/MODALS ---------- */
+    .cart-drawer {
+      position: fixed;
+      right: 18px;
+      top: 18px;
+      width: 360px;
+      max-width: 90vw;
+      background: var(--card);
+      box-shadow: 0 30px 80px rgba(10, 12, 20, 0.25);
+      border-radius: 12px;
+      padding: 12px;
+      display: none;
+      z-index: 120;
+    }
+
+    .cart-drawer.show {
+      display: block;
+    }
+
+    .cart-item {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      padding: 8px;
+      border-radius: 8px;
+    }
+
+    .cart-item img {
+      width: 64px;
+      height: 64px;
+      object-fit: contain;
+      border-radius: 8px;
+    }
+
+    .qty {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    /* ---------- MODALS ---------- */
+    .modal {
+      position: fixed;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(10, 12, 16, 0.6);
+      z-index: 90;
+      padding: 18px;
+    }
+
+    .modal.show {
+      display: flex;
+    }
+
+    .modal .inner {
+      width: 100%;
+      max-width: 980px;
+      background: var(--card);
+      border-radius: 12px;
+      padding: 18px;
+    }
+
+    .modal .gallery {
+      display: flex;
+      gap: 12px;
+    }
+
+    .thumbs {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .thumbs img {
+      width: 64px;
+      height: 64px;
+      object-fit: cover;
+      border-radius: 8px;
+      cursor: pointer;
+      border: 1px solid #e6e9ef;
+    }
+
+    .p-main {
+      flex: 1;
+    }
+
+    /* ---------- FOOTER ---------- */
+    footer {
+      text-align: center;
+      color: var(--muted);
+      margin-top: 36px;
+      padding: 18px 0;
+    }
+
+    /* ---------- UTILITY CLASSES ---------- */
+    .muted {
+      color: var(--muted);
+    }
+
+    .text-sm {
+      font-size: 13px;
+    }
+
+    /* ---------- RESPONSIVE ---------- */
+    @media (max-width: 760px) {
+      .hero {
+        flex-direction: column;
+      }
+
+      .hero-right {
+        width: 100%;
+      }
+
+      .main-header nav {
+        display: none;
+      }
+    }
+
+    @media (max-width: 1000px) {
+      .products {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .main {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        position: static;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .products {
+        grid-template-columns: 1fr;
+      }
+
+      .search {
+        margin: 8px 0;
+      }
+
+      .top-actions {
+        display: flex;
+        gap: 6px;
+      }
+
+      .store-header {
+        flex-direction: column;
+        align-items: stretch;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Top Header (from first file) -->
+  <header class="main-header">
+    <div class="brand">
+      <div class="logo">WK</div>
+      <div>
+        <div class="title">WatchKart</div>
+        <div class="tag">Curated timepieces & smartwatches</div>
+      </div>
+    </div>
+
+    <nav>
+      <a href="#" style="margin-right:12px;color:var(--muted);text-decoration:none">Shop</a>
+      <a href="#" style="margin-right:12px;color:var(--muted);text-decoration:none">Deals</a>
+      <a href="#" style="color:var(--muted);text-decoration:none">Support</a>
+    </nav>
+  </header>
+
+  <!-- Hero Section (from first file) -->
+  <section class="hero">
+    <div class="hero-left">
+      <h1>WatchKart — where style meets smart</h1>
+      <p>
+        WatchKart brings you premium smartwatches and classic timepieces with trusted specs,
+        honest customer reviews and fast delivery. Shop curated collections, compare features
+        and find the watch that fits your lifestyle.
+      </p>
+
+      <div class="cta">
+        <a class="btn" href="#products">Explore Watches</a>
+      </div>
+
+      <h3 style="margin-top:22px">Why Shop at WatchKart?</h3>
+      <ul style="color:var(--muted);line-height:1.7">
+        <li>Curated selection — only verified sellers and tested products.</li>
+        <li>Detailed specs and honest reviews for confident decisions.</li>
+        <li>Easy returns, secure payments and fast customer support.</li>
+      </ul>
+    </div>
+
+    <div class="hero-right">
+      <img src="https://www.techadvisor.com/wp-content/uploads/2025/11/Tech-Advisor-Best-Smartwatch-1.png" alt="Watch Image">
+    </div>
+  </section>
+
+  <!-- E-commerce Store Section (from second file) -->
+  <div class="wrap">
+    <header class="store-header">
+      <div class="brand">
+        <div class="logo">WK</div>
+        <div>
+          <div class="sitename">WatchKart Store</div>
+          <div class="text-sm muted">Smartwatches • Deals • Reviews</div>
+        </div>
+      </div>
+
+      <div class="search">
+        <input id="searchInput" placeholder="Search for smartwatches, brands, features... (e.g. GPS, AMOLED)" />
+      </div>
+
+      <div class="top-actions">
+        <button class="icon-btn" id="wishlistBtn" title="Wishlist">❤ <span id="wishCount" class="badge" style="display:none">0</span></button>
+        <button class="icon-btn" id="cartBtn" title="Cart">🛒 <span id="cartCount" class="badge" style="display:none">0</span></button>
+      </div>
+    </header>
+
+    <main class="main">
+      <aside class="sidebar">
+        <div class="card filter">
+          <h4>Filters</h4>
+          <div>
+            <div class="text-sm muted">Brand</div>
+            <div id="brandFilters"></div>
+          </div>
+          <div style="margin-top:10px">
+            <div class="text-sm muted">Price (₹)</div>
+            <div class="price-range" style="margin-top:8px">
+              <input id="minPrice" placeholder="Min" />
+              <input id="maxPrice" placeholder="Max" />
+            </div>
+          </div>
+          <div style="margin-top:10px">
+            <div class="text-sm muted">Rating</div>
+            <select id="minRating" style="margin-top:8px;padding:8px;border-radius:8px;border:1px solid #e6e9ef">
+              <option value="0">Any</option>
+              <option value="4">4 & up</option>
+              <option value="4.5">4.5 & up</option>
+            </select>
+          </div>
+          <div style="margin-top:10px;display:flex;gap:8px">
+            <button id="applyFilters" class="btn ghost">Apply</button>
+            <button id="clearFilters" class="btn">Clear</button>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:12px">
+          <h4>Sort</h4>
+          <select id="sortBy" style="width:100%;padding:10px;border-radius:8px;border:1px solid #e6e9ef">
+            <option value="popular">Most Popular</option>
+            <option value="price-asc">Price: Low to High</option>
+            <option value="price-desc">Price: High to Low</option>
+            <option value="rating">Top Rated</option>
+          </select>
+        </div>
+
+        <div class="card" style="margin-top:12px">
+          <h4>Checkout</h4>
+          <p class="muted text-sm">This is a demo checkout (no real payments). Use the cart to create a mock order and submit.</p>
+          <button id="goCheckout" class="btn" style="width:100%;margin-top:8px">Go to Checkout</button>
+        </div>
+      </aside>
+
+      <section>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+          <div><strong id="resultsCount">0</strong> products</div>
+          <div class="muted text-sm">Showing smartwatches — demo data</div>
+        </div>
+
+        <div id="products" class="products"></div>
+
+        <div id="noResults" style="display:none;text-align:center;margin-top:20px" class="muted">No products found — try clearing filters.</div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Cart Drawer -->
+  <div class="cart-drawer" id="cartDrawer">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <strong>Cart</strong>
+      <button id="closeCart" class="icon-btn">✕</button>
+    </div>
+    <div id="cartItems"></div>
+    <div style="margin-top:12px;display:flex;justify-content:space-between;align-items:center">
+      <div class="muted">Total:</div>
+      <div id="cartTotal" style="font-weight:800">₹0</div>
+    </div>
+    <div style="margin-top:12px;display:flex;gap:8px">
+      <button id="checkoutNow" class="btn" style="flex:1">Checkout</button>
+      <button id="clearCart" class="btn ghost">Clear</button>
+    </div>
+  </div>
+
+  <!-- Wishlist Drawer -->
+  <div class="cart-drawer" id="wishDrawer" style="right:18px;top:84px;width:360px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <strong>Wishlist</strong>
+      <button id="closeWish" class="icon-btn">✕</button>
+    </div>
+    <div id="wishItems"></div>
+  </div>
+
+  <!-- Product Modal -->
+  <div class="modal" id="productModal">
+    <div class="inner">
+      <div style="display:flex;gap:14px">
+        <div style="flex:1;display:flex;gap:12px" class="gallery">
+          <div class="thumbs" id="prodThumbs"></div>
+          <div class="p-main" id="prodMain">
+            <img id="prodMainImg" src="" alt="" style="width:100%;height:360px;object-fit:contain;border-radius:8px;background:#f5f7fb">
+          </div>
+        </div>
+        <div style="width:380px">
+          <div style="display:flex;justify-content:space-between;align-items:start">
+            <div>
+              <h2 id="prodName" style="margin:0 0 6px 0"></h2>
+              <div class="muted text-sm" id="prodBrand"></div>
+            </div>
+            <div><button id="closeModal" class="icon-btn">✕</button></div>
+          </div>
+          <div style="margin-top:8px">
+            <div style="display:flex;gap:8px;align-items:center"><div class="stars" id="prodRating"></div><div class="muted text-sm" id="prodRatingCount"></div></div>
+            <div style="margin-top:12px;font-size:22px;font-weight:800" id="prodPrice"></div>
+            <p class="muted text-sm" id="prodShort"></p>
+            <div style="margin-top:12px;display:flex;gap:8px">
+              <button id="addToCartBtn" class="btn">Add to cart</button>
+              <button id="addToWishBtn" class="btn ghost">♡ Wishlist</button>
+            </div>
+          </div>
+
+          <div style="margin-top:12px">
+            <h4 style="margin:8px 0">Specifications</h4>
+            <div id="prodSpecs" class="muted text-sm"></div>
+          </div>
+
+          <div style="margin-top:12px">
+            <h4 style="margin:8px 0">Customer reviews</h4>
+            <div id="prodReviews"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Checkout Modal -->
+  <div class="modal" id="checkoutModal">
+    <div class="inner">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <h3>Checkout (Demo)</h3>
+        <button id="closeCheckout" class="icon-btn">✕</button>
+      </div>
+      <div style="margin-top:12px;display:grid;grid-template-columns:1fr 360px;gap:12px">
+        <form id="checkoutForm">
+          <label class="muted text-sm">Full name</label>
+          <input id="cname" required style="width:100%;padding:10px;border-radius:8px;border:1px solid #e6e9ef;margin-top:6px">
+          <label class="muted text-sm" style="margin-top:8px">Email</label>
+          <input id="cemail" type="email" required style="width:100%;padding:10px;border-radius:8px;border:1px solid #e6e9ef;margin-top:6px">
+          <label class="muted text-sm" style="margin-top:8px">Address</label>
+          <textarea id="caddr" required style="width:100%;padding:10px;border-radius:8px;border:1px solid #e6e9ef;margin-top:6px"></textarea>
+          <div style="margin-top:12px;display:flex;gap:8px">
+            <button type="submit" class="btn">Place order</button>
+            <button type="button" id="cancelCheckout" class="btn ghost">Cancel</button>
+          </div>
+        </form>
+
+        <div class="card" id="checkoutSummary">
+          <h4 style="margin-top:0">Order summary</h4>
+          <div id="summaryItems"></div>
+          <div style="display:flex;justify-content:space-between;margin-top:12px">
+            <div class="muted">Total</div>
+            <div id="summaryTotal" style="font-weight:800">₹0</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    © <span id="yr"></span> WatchKart — Built with care • Privacy · Terms
+    <br>
+    CREATED BY SAYED FAISAL MOHAMMED
+  </footer>
+
+  <script>
+    // ---------------- Demo product data ----------------
+    const PRODUCTS = [
+      {
+        id: 'w1',
+        title: 'Aero Smartwatch',
+        brand: 'Aero',
+        price: 8499,
+        rating: 4.6,
+        ratingCount: 234,
+        images: ['https://imgaz3.staticbg.com/thumb/view/oaupload/banggood/images/D3/89/9d7ec47c-1988-45d5-9f9f-71b70d939546.jpg.webp'],
+        short: 'AMOLED display, GPS, Heart-rate, 7-day battery',
+        specs: { Display: '1.4" AMOLED', Battery: '7 days', Water: '5ATM', Sensors: 'HR, SpO2, GPS' },
+        reviews: [
+          { author: 'Rahul', rating: 5, text: 'Excellent watch for fitness.' },
+          { author: 'Anita', rating: 4, text: 'Good value for money.' }
+        ]
+      },
+      {
+        id: 'w2',
+        title: 'Fire-Boltt EXPEDITION 1.39 Inch HD Display Creamy White Smart Watch',
+        brand: 'Fire-Boltt',
+        price: 6499,
+        rating: 4.2,
+        ratingCount: 128,
+        images: ['https://rukminim2.flixcart.com/image/480/640/xif0q/smartwatch/u/m/u/-original-imah7yt5yyez6kha.jpeg?q=90'],
+        short: 'Slim design, Sleep tracking, Notifications',
+        specs: { Display: '1.3" LCD', Battery: '10 days', Water: '3ATM', Sensors: 'HR' },
+        reviews: [{ author: 'Sameer', rating: 4, text: 'Battery lasts long.' }]
+      },
+      {
+        id: 'w3',
+        title: 'URBAN Pulse 1.9" BT Calling Fashionable & Trendy Smart Watch',
+        brand: 'URBAN',
+        price: 12999,
+        rating: 4.8,
+        ratingCount: 542,
+        images: ['https://gourban.in/cdn/shop/files/Pulse.jpg?v=1749553994&width=2048'],
+        short: 'Premium build, LTE option, ECG',
+        specs: { Display: '1.6" AMOLED', Battery: '3 days', Water: '5ATM', Sensors: 'ECG,HR,GPS' },
+        reviews: [{ author: 'Nisha', rating: 5, text: 'Looks premium and accurate.' }]
+      },
+      {
+        id: 'w4',
+        title: 'NoiseFit Twist Go Smartwatch - Elite Black',
+        brand: 'Noise',
+        price: 2999,
+        rating: 3.9,
+        ratingCount: 48,
+        images: ['https://www.jiomart.com/images/product/original/rvrjfs1wuj/noise-twist-go-round-dial-smartwatch-with-bt-calling-1-39-inch-display-metal-build-100-watch-faces-ip68-sleep-tracking-100-sports-modes-24-7-heart-rate-monitoring-elite-black-product-images-orvrjfs1wuj-p611010301-3-202502101219.jpg?im=Resize=(420,420)'],
+        short: 'Budget pick, step counter, basic notifications',
+        specs: { Display: '1.1" LCD', Battery: '14 days', Water: 'IP67', Sensors: 'HR' },
+        reviews: [{ author: 'Vik', rating: 4, text: 'Great budget option.' }]
+      },
+      {
+        id: 'w5',
+        title: 'Samsung Galaxy Watch7 Lte',
+        brand: 'Samsung',
+        price: 15999,
+        rating: 4.7,
+        ratingCount: 321,
+        images: ['https://images.samsung.com/is/image/samsung/p6pim/ca/feature/166444021/ca-feature-galaxy-watch-548537683?$FB_TYPE_I_JPG$'],
+        short: 'Luxury finish, wireless charge, AMOLED',
+        specs: { Display: '1.5" AMOLED', Battery: '4 days', Water: '5ATM', Sensors: 'HR,SpO2' },
+        reviews: [{ author: 'Priya', rating: 5, text: 'Stylish and reliable.' }]
+      },
+      {
+        id: 'w6',
+        title: 'Titan Evoke 2.0 Smartwatch',
+        brand: 'Titan',
+        price: 7499,
+        rating: 4.1,
+        ratingCount: 94,
+        images: ['https://rukminim2.flixcart.com/image/480/640/xif0q/smartwatch/b/x/z/-original-imahfyz6fbawgbze.jpeg?q=90'],
+        short: 'Luxury finish, wireless charge, AMOLED',
+        specs: { Display: '1.5" AMOLED', Battery: '4 days', Water: '5ATM', Sensors: 'HR,SpO2' },
+        reviews: [{ author: 'Priya', rating: 5, text: 'Stylish and reliable.' }]
+      }
+    ];
+
+    // ---------------- App State ----------------
+    let state = {
+      products: PRODUCTS.slice(),
+      filters: { brands: [], minPrice: 0, maxPrice: 0, minRating: 0, query: '', sort: 'popular' },
+      cart: JSON.parse(localStorage.getItem('wk_cart') || '[]'),
+      wishlist: JSON.parse(localStorage.getItem('wk_wish') || '[]')
+    };
+
+    // ---------------- Helpers ----------------
+    function saveState() {
+      localStorage.setItem('wk_cart', JSON.stringify(state.cart));
+      localStorage.setItem('wk_wish', JSON.stringify(state.wishlist));
+    }
+
+    function formatINR(n) {
+      return '₹' + n.toLocaleString('en-IN');
+    }
+
+    function uid() {
+      return Math.random().toString(36).slice(2, 9);
+    }
+
+    // ---------------- UI Render ----------------
+    const productsEl = document.getElementById('products');
+    const resultsCount = document.getElementById('resultsCount');
+    const cartCount = document.getElementById('cartCount');
+    const wishCount = document.getElementById('wishCount');
+
+    function renderProducts() {
+      const f = state.filters;
+      let list = state.products.filter(p => {
+        if (f.brands.length && !f.brands.includes(p.brand)) return false;
+        if (f.minPrice && p.price < f.minPrice) return false;
+        if (f.maxPrice && f.maxPrice > 0 && p.price > f.maxPrice) return false;
+        if (f.minRating && p.rating < f.minRating) return false;
+        if (f.query) {
+          const q = f.query.toLowerCase();
+          if (!(p.title.toLowerCase().includes(q) || p.brand.toLowerCase().includes(q) || p.short.toLowerCase().includes(q))) return false;
+        }
+        return true;
+      });
+
+      // sort
+      if (f.sort === 'price-asc') list.sort((a, b) => a.price - b.price);
+      if (f.sort === 'price-desc') list.sort((a, b) => b.price - a.price);
+      if (f.sort === 'rating') list.sort((a, b) => b.rating - a.rating);
+      // popular default as given
+
+      productsEl.innerHTML = '';
+      if (!list.length) {
+        document.getElementById('noResults').style.display = 'block';
+        resultsCount.textContent = 0;
+        return;
+      } else {
+        document.getElementById('noResults').style.display = 'none';
+      }
+
+      resultsCount.textContent = list.length;
+      list.forEach(p => {
+        const el = document.createElement('div');
+        el.className = 'product card';
+        el.innerHTML = `
+          <div class="p-img"><img src="${p.images[0]}" alt="${p.title}"></div>
+          <div class="p-body">
+            <div class="p-title">${p.title}</div>
+            <div class="p-meta"><div class="muted">${p.brand}</div> <div style="margin-left:auto" class="stars">★ ${p.rating}</div></div>
+            <div class="p-price">${formatINR(p.price)}</div>
+            <div class="actions">
+              <button class="btn" data-id="${p.id}" data-action="view">Quick view</button>
+              <button class="btn ghost" data-id="${p.id}" data-action="wish">♡</button>
+              <button class="btn ghost" data-id="${p.id}" data-action="add">Add</button>
+            </div>
+          </div>
+        `;
+        productsEl.appendChild(el);
+      });
+    }
+
+    // ---------------- Filters UI ----------------
+    function renderBrandFilters() {
+      const brands = Array.from(new Set(state.products.map(p => p.brand)));
+      const container = document.getElementById('brandFilters');
+      container.innerHTML = '';
+      brands.forEach(b => {
+        const id = 'bf_' + b;
+        const div = document.createElement('div');
+        div.className = 'option';
+        div.innerHTML = `<input type="checkbox" id="${id}" data-brand="${b}" ${state.filters.brands.includes(b) ? 'checked' : ''}><label for="${id}">${b}</label>`;
+        container.appendChild(div);
+      });
+    }
+
+    // ---------------- Cart / Wishlist ----------------
+    function updateCounts() {
+      if (state.cart.length) {
+        cartCount.style.display = 'inline-block';
+        cartCount.textContent = state.cart.reduce((s, i) => s + i.qty, 0);
+      } else {
+        cartCount.style.display = 'none';
+      }
+      if (state.wishlist.length) {
+        wishCount.style.display = 'inline-block';
+        wishCount.textContent = state.wishlist.length;
+      } else {
+        wishCount.style.display = 'none';
+      }
+    }
+
+    function openCart() {
+      document.getElementById('cartDrawer').classList.add('show');
+      renderCartItems();
+    }
+
+    function closeCart() {
+      document.getElementById('cartDrawer').classList.remove('show');
+    }
+
+    function openWish() {
+      document.getElementById('wishDrawer').classList.add('show');
+      renderWishItems();
+    }
+
+    function closeWish() {
+      document.getElementById('wishDrawer').classList.remove('show');
+    }
+
+    function renderCartItems() {
+      const el = document.getElementById('cartItems');
+      el.innerHTML = '';
+      if (!state.cart.length) {
+        el.innerHTML = '<div class="muted text-sm">Cart is empty</div>';
+        document.getElementById('cartTotal').textContent = formatINR(0);
+        return;
+      }
+      let total = 0;
+      state.cart.forEach(ci => {
+        const p = state.products.find(x => x.id === ci.id);
+        const row = document.createElement('div');
+        row.className = 'cart-item';
+        row.innerHTML = `<img src="${p.images[0]}" alt=""><div style="flex:1"><div style="font-weight:700">${p.title}</div><div class="muted text-sm">${p.brand}</div><div style="margin-top:6px" class="muted text-sm">${formatINR(p.price)} × ${ci.qty}</div></div><div><div class="qty"><button data-id="${ci.id}" data-op="dec" class="btn ghost">-</button><div style="padding:8px 10px;border-radius:8px;background:#f5f7fb">${ci.qty}</div><button data-id="${ci.id}" data-op="inc" class="btn ghost">+</button></div><div style="margin-top:8px"><button data-id="${ci.id}" class="btn ghost" data-action="remove">Remove</button></div></div>`;
+        el.appendChild(row);
+        total += p.price * ci.qty;
+      });
+      document.getElementById('cartTotal').textContent = formatINR(total);
+    }
+
+    function renderWishItems() {
+      const el = document.getElementById('wishItems');
+      el.innerHTML = '';
+      if (!state.wishlist.length) {
+        el.innerHTML = '<div class="muted text-sm">No items in wishlist</div>';
+        return;
+      }
+      state.wishlist.forEach(id => {
+        const p = state.products.find(x => x.id === id);
+        const row = document.createElement('div');
+        row.className = 'cart-item';
+        row.innerHTML = `<img src="${p.images[0]}" alt=""><div style="flex:1"><div style="font-weight:700">${p.title}</div><div class="muted text-sm">${p.brand}</div></div><div><button data-id="${p.id}" class="btn" data-action="towish-add">Add to Cart</button><button data-id="${p.id}" class="btn ghost" data-action="wish-remove">Remove</button></div>`;
+        el.appendChild(row);
+      });
+    }
+
+    // ---------------- Product Modal ----------------
+    function openProductModal(id) {
+      const p = state.products.find(x => x.id === id);
+      if (!p) return;
+      document.getElementById('prodName').textContent = p.title;
+      document.getElementById('prodBrand').textContent = p.brand;
+      document.getElementById('prodRating').textContent = '★ ' + p.rating;
+      document.getElementById('prodRatingCount').textContent = `(${p.ratingCount} reviews)`;
+      document.getElementById('prodPrice').textContent = formatINR(p.price);
+      document.getElementById('prodShort').textContent = p.short;
+      const specsEl = document.getElementById('prodSpecs');
+      specsEl.innerHTML = '';
+      for (const k in p.specs) {
+        const row = document.createElement('div');
+        row.innerHTML = `<strong>${k}:</strong> ${p.specs[k]}`;
+        specsEl.appendChild(row);
+      }
+      const reviewsEl = document.getElementById('prodReviews');
+      reviewsEl.innerHTML = '';
+      p.reviews.forEach(r => {
+        const rr = document.createElement('div');
+        rr.className = 'card';
+        rr.style.marginBottom = '8px';
+        rr.innerHTML = `<div style="font-weight:700">${r.author} <span class="muted text-sm">• ${r.rating}★</span></div><div class="muted text-sm">${r.text}</div>`;
+        reviewsEl.appendChild(rr);
+      });
+      // images
+      const thumbs = document.getElementById('prodThumbs');
+      thumbs.innerHTML = '';
+      p.images.forEach((src, i) => {
+        const t = document.createElement('img');
+        t.src = src;
+        t.addEventListener('click', () => {
+          document.getElementById('prodMainImg').src = src;
+        });
+        thumbs.appendChild(t);
+      });
+      document.getElementById('prodMainImg').src = p.images[0];
+      document.getElementById('addToCartBtn').dataset.id = p.id;
+      document.getElementById('addToWishBtn').dataset.id = p.id;
+      document.getElementById('productModal').classList.add('show');
+    }
+
+    // ---------------- Events ----------------
+    // search
+    const searchInput = document.getElementById('searchInput');
+    searchInput.addEventListener('input', e => {
+      state.filters.query = e.target.value;
+      renderProducts();
+    });
+
+    // global products click (delegation)
+    productsEl.addEventListener('click', e => {
+      const btn = e.target.closest('button');
+      if (!btn) return;
+      const id = btn.dataset.id;
+      const action = btn.dataset.action || btn.dataset.op;
+      if (action === 'view') {
+        openProductModal(id);
+      }
+      if (action === 'wish') {
+        toggleWish(id);
+      }
+      if (action === 'add') {
+        addToCart(id, 1);
+      }
+    });
+
+    // brand filters
+    document.getElementById('brandFilters').addEventListener('change', e => {
+      const cb = e.target;
+      if (!cb.dataset) return;
+      const b = cb.dataset.brand;
+      if (cb.checked) {
+        state.filters.brands.push(b);
+      } else {
+        state.filters.brands = state.filters.brands.filter(x => x !== b);
+      }
+      renderProducts();
+    });
+
+    // apply/clear filters
+    document.getElementById('applyFilters').addEventListener('click', () => {
+      const min = parseInt(document.getElementById('minPrice').value || 0, 10);
+      const max = parseInt(document.getElementById('maxPrice').value || 0, 10);
+      const minR = parseFloat(document.getElementById('minRating').value || 0);
+      state.filters.minPrice = isNaN(min) ? 0 : min;
+      state.filters.maxPrice = isNaN(max) ? 0 : max;
+      state.filters.minRating = isNaN(minR) ? 0 : minR;
+      renderProducts();
+    });
+
+    document.getElementById('clearFilters').addEventListener('click', () => {
+      state.filters = { brands: [], minPrice: 0, maxPrice: 0, minRating: 0, query: '', sort: state.filters.sort };
+      document.getElementById('minPrice').value = '';
+      document.getElementById('maxPrice').value = '';
+      document.getElementById('minRating').value = '0';
+      document.querySelectorAll('#brandFilters input').forEach(i => i.checked = false);
+      renderProducts();
+    });
+
+    // sort
+    document.getElementById('sortBy').addEventListener('change', e => {
+      state.filters.sort = e.target.value;
+      renderProducts();
+    });
+
+    // cart/wish buttons
+    document.getElementById('cartBtn').addEventListener('click', openCart);
+    document.getElementById('closeCart').addEventListener('click', closeCart);
+    document.getElementById('checkoutNow').addEventListener('click', () => {
+      document.getElementById('cartDrawer').classList.remove('show');
+      openCheckout();
+    });
+    document.getElementById('clearCart').addEventListener('click', () => {
+      state.cart = [];
+      saveState();
+      updateCounts();
+      renderCartItems();
+    });
+
+    document.getElementById('wishlistBtn').addEventListener('click', openWish);
+    document.getElementById('closeWish').addEventListener('click', closeWish);
+
+    // cart item actions
+    document.getElementById('cartItems').addEventListener('click', e => {
+      const btn = e.target.closest('button');
+      if (!btn) return;
+      const id = btn.dataset.id;
+      const op = btn.dataset.op;
+      const action = btn.dataset.action;
+      if (op === 'inc') {
+        changeQty(id, 1);
+      }
+      if (op === 'dec') {
+        changeQty(id, -1);
+      }
+      if (action === 'remove') {
+        state.cart = state.cart.filter(c => c.id !== id);
+        saveState();
+        updateCounts();
+        renderCartItems();
+      }
+    });
+
+    // wishlist actions
+    document.getElementById('wishItems').addEventListener('click', e => {
+      const btn = e.target.closest('button');
+      if (!btn) return;
+      const id = btn.dataset.id;
+      const action = btn.dataset.action;
+      if (action === 'towish-add') {
+        const p = state.products.find(x => x.id === id);
+        addToCart(id, 1);
+        state.wishlist = state.wishlist.filter(x => x !== id);
+        saveState();
+        updateCounts();
+        renderWishItems();
+      }
+      if (action === 'wish-remove') {
+        state.wishlist = state.wishlist.filter(x => x !== id);
+        saveState();
+        updateCounts();
+        renderWishItems();
+      }
+    });
+
+    // modal close
+    document.getElementById('closeModal').addEventListener('click', () => document.getElementById('productModal').classList.remove('show'));
+    document.getElementById('productModal').addEventListener('click', e => {
+      if (e.target === document.getElementById('productModal')) document.getElementById('productModal').classList.remove('show');
+    });
+
+    // add to cart from modal
+    document.getElementById('addToCartBtn').addEventListener('click', e => {
+      addToCart(e.target.dataset.id, 1);
+      document.getElementById('productModal').classList.remove('show');
+    });
+
+    // add to wish from modal
+    document.getElementById('addToWishBtn').addEventListener('click', e => {
+      toggleWish(e.target.dataset.id);
+      document.getElementById('productModal').classList.remove('show');
+    });
+
+    // checkout flow
+    function openCheckout() {
+      renderCheckoutSummary();
+      document.getElementById('checkoutModal').classList.add('show');
+    }
+
+    document.getElementById('closeCheckout').addEventListener('click', () => document.getElementById('checkoutModal').classList.remove('show'));
+    document.getElementById('cancelCheckout').addEventListener('click', () => document.getElementById('checkoutModal').classList.remove('show'));
+
+    document.getElementById('checkoutForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const name = document.getElementById('cname').value;
+      const email = document.getElementById('cemail').value;
+      const addr = document.getElementById('caddr').value;
+      if (!state.cart.length) {
+        alert('Cart is empty');
+        return;
+      }
+      // mock order creation
+      const order = {
+        id: uid(),
+        name,
+        email,
+        addr,
+        items: state.cart,
+        total: calcCartTotal(),
+        date: new Date().toISOString()
+      };
+      // clear cart
+      state.cart = [];
+      saveState();
+      updateCounts();
+      renderCartItems();
+      document.getElementById('checkoutModal').classList.remove('show');
+      alert('Order placed (demo). Order ID: ' + order.id);
+    });
+
+    function renderCheckoutSummary() {
+      const summary = document.getElementById('summaryItems');
+      summary.innerHTML = '';
+      state.cart.forEach(ci => {
+        const p = state.products.find(x => x.id === ci.id);
+        const row = document.createElement('div');
+        row.style.display = 'flex';
+        row.style.justifyContent = 'space-between';
+        row.style.marginBottom = '8px';
+        row.innerHTML = `<div>${p.title} × ${ci.qty}</div><div>${formatINR(p.price * ci.qty)}</div>`;
+        summary.appendChild(row);
+      });
+      document.getElementById('summaryTotal').textContent = formatINR(calcCartTotal());
+    }
+
+    // ---------------- Cart helpers ----------------
+    function calcCartTotal() {
+      return state.cart.reduce((s, i) => {
+        const p = state.products.find(x => x.id === i.id);
+        return s + (p.price * i.qty);
+      }, 0);
+    }
+
+    function addToCart(id, qty = 1) {
+      const existing = state.cart.find(c => c.id === id);
+      if (existing) {
+        existing.qty += qty;
+      } else {
+        state.cart.push({ id, qty });
+      }
+      saveState();
+      updateCounts();
+      renderCartItems();
+      openCart();
+    }
+
+    function changeQty(id, delta) {
+      const it = state.cart.find(c => c.id === id);
+      if (!it) return;
+      it.qty += delta;
+      if (it.qty <= 0) state.cart = state.cart.filter(c => c.id !== id);
+      saveState();
+      updateCounts();
+      renderCartItems();
+    }
+
+    function toggleWish(id) {
+      if (state.wishlist.includes(id)) {
+        state.wishlist = state.wishlist.filter(x => x !== id);
+      } else {
+        state.wishlist.push(id);
+      }
+      saveState();
+      updateCounts();
+    }
+
+    // ---------------- Init ----------------
+    function init() {
+      document.getElementById('yr').textContent = new Date().getFullYear();
+      renderBrandFilters();
+      renderProducts();
+      updateCounts();
+      renderCartItems();
+    }
+
+    init();
+
+    // small global listeners
+    window.addEventListener('click', e => {
+      // handle ghost add/remove buttons in product grid & wishlist/cart that were added dynamically
+      const b = e.target.closest('button');
+      if (!b) return;
+      if (b.dataset.action === 'add') {
+        addToCart(b.dataset.id, 1);
+      }
+      if (b.dataset.action === 'wish') {
+        toggleWish(b.dataset.id);
+      }
+    });
+  </script>
+</body>
+</html>
